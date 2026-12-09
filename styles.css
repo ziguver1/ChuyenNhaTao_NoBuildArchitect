@@ -4062,25 +4062,7 @@ body.has-dialog-open {
   overflow: hidden;
 }
 
-/* 1. Đỉnh (The_1.jpg): 3 Ông Táo cưỡi cá chép về trời */
-.psb-top {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: clamp(480px, 52vw, 780px);
-  background: url("images/nen/The_1.webp") no-repeat top right / contain;
-  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
-  opacity: 0.95;
-}
-
-@media (min-width: 1100px) {
-  .psb-top {
-    background-position: top 90%;
-    background-size: auto 100%;
-  }
-}
+/* Đỉnh section dùng nền vàng trơn #f7ead0 từ #tram-trai-nghiem.passport-scroll-theme */
 
 /* 2. Thân giữa (The_3.webp): Dải mây bồng bềnh chuyển tiếp */
 .psb-mid {
