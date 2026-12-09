@@ -4062,7 +4062,93 @@ body.has-dialog-open {
   overflow: hidden;
 }
 
-/* Đỉnh section dùng nền vàng trơn #f7ead0 từ #tram-trai-nghiem.passport-scroll-theme */
+/* Đỉnh section dùng nền vàng trơn #f7ead0 kết hợp cụm 3 mascot Chuyện Nhà Táo */
+.psb-mascots {
+  position: absolute;
+  top: clamp(28px, 3.2vw, 44px);
+  right: max(16px, calc((100% - var(--container)) / 2 + 12px));
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.psb-mascot {
+  display: block;
+  height: auto;
+  user-select: none;
+  filter: drop-shadow(0 12px 20px rgba(138, 72, 24, 0.16));
+  will-change: transform;
+}
+
+.psb-mascot-left {
+  width: clamp(135px, 13.5vw, 190px);
+  transform: translateY(-2px) rotate(-3deg);
+  animation: mascot-float-a 5.4s ease-in-out infinite;
+}
+
+.psb-mascot-center {
+  width: clamp(155px, 15.5vw, 220px);
+  margin: 0 clamp(-28px, -2vw, -16px);
+  transform: translateY(-20px) rotate(1.5deg);
+  z-index: 2;
+  animation: mascot-float-b 4.8s ease-in-out infinite;
+}
+
+.psb-mascot-right {
+  width: clamp(140px, 14vw, 198px);
+  transform: translateY(4px) rotate(-2deg);
+  animation: mascot-float-c 5.8s ease-in-out infinite;
+}
+
+@keyframes mascot-float-a {
+  0%, 100% { transform: translateY(-2px) rotate(-3deg); }
+  50% { transform: translateY(-10px) rotate(-1deg); }
+}
+
+@keyframes mascot-float-b {
+  0%, 100% { transform: translateY(-20px) rotate(1.5deg); }
+  50% { transform: translateY(-28px) rotate(3deg); }
+}
+
+@keyframes mascot-float-c {
+  0%, 100% { transform: translateY(4px) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(0.5deg); }
+}
+
+.motion-reduced .psb-mascot {
+  animation: none !important;
+}
+
+@media (max-width: 980px) {
+  #tram-trai-nghiem.passport-scroll-theme {
+    padding-top: clamp(168px, 33vw, 220px);
+  }
+  .psb-mascots {
+    top: 22px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(94vw, 440px);
+    justify-content: center;
+  }
+  .psb-mascot-left {
+    width: clamp(98px, 26vw, 136px);
+  }
+  .psb-mascot-center {
+    width: clamp(114px, 30vw, 158px);
+    margin: 0 -16px;
+    transform: translateY(-14px) rotate(1.5deg);
+  }
+  .psb-mascot-right {
+    width: clamp(102px, 27vw, 140px);
+  }
+  @keyframes mascot-float-b {
+    0%, 100% { transform: translateY(-14px) rotate(1.5deg); }
+    50% { transform: translateY(-20px) rotate(3deg); }
+  }
+}
 
 /* 2. Thân giữa (The_3.webp): Dải mây bồng bềnh chuyển tiếp */
 .psb-mid {
@@ -4811,7 +4897,7 @@ body.has-dialog-open {
 
 @media (max-width: 600px) {
   #tram-trai-nghiem.passport-scroll-theme {
-    padding-top: clamp(56px, 8vw, 76px);
+    padding-top: clamp(148px, 34vw, 175px);
   }
   .passport-bar {
     padding: 10px 12px;
