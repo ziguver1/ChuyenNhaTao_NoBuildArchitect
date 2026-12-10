@@ -1,6 +1,8 @@
 // GET /api/admin — danh sách người tham gia & phân tích số liệu tương tác cho trang quản trị (admin.html).
 // Bảo vệ bằng mật khẩu ADMIN_KEY (đặt trong Vercel → Settings → Environment Variables),
 // gửi qua header x-admin-key để không lộ trong đường dẫn.
+const fs = require('fs');
+const path = require('path');
 const { configured, redis, toObject, checkKey, readBody, DEFAULT_PRIZE_STOCK, DEFAULT_PRIZE_RATES, DEFAULT_PRIZES, DEFAULT_ROUNDS, ensureRoundPrizes, parseRoundsConfig, getRoundCounts, getRoundOutOfStockSet } = require('./_store');
 
 const LIMIT = 2000;
@@ -274,6 +276,7 @@ module.exports = async (req, res) => {
         favStation: p.fav_station || u.fav_station || null,
         rating: p.rating ? Number(p.rating) : (u.rating ? Number(u.rating) : null),
         feedbackComment: p.feedback_comment || u.feedback_comment || null,
+        feedbackAt: Number(p.feedback_at || 0) || Number(u.feedback_at || 0) || 0,
         flips: Number(u.flips || 0),
         pages: nums(pgArr),
         last: u.last !== undefined ? Number(u.last) : null,
@@ -316,6 +319,7 @@ module.exports = async (req, res) => {
         if (!prev.favStation && row.favStation) prev.favStation = row.favStation;
         if (!prev.rating && row.rating) prev.rating = row.rating;
         if (!prev.feedbackComment && row.feedbackComment) prev.feedbackComment = row.feedbackComment;
+        prev.feedbackAt = Math.max(prev.feedbackAt || 0, row.feedbackAt || 0);
         prev.first = prev.first && row.first ? Math.min(prev.first, row.first) : (prev.first || row.first);
         prev.seen = Math.max(prev.seen || 0, row.seen || 0);
         return;
@@ -538,9 +542,18 @@ module.exports = async (req, res) => {
       pages: pagesAnalytics
     };
 
+    let refFeedback = [];
+    try {
+      const refPath = path.join(__dirname, 'dataref-feedback.json');
+      if (fs.existsSync(refPath)) {
+        refFeedback = JSON.parse(fs.readFileSync(refPath, 'utf8'));
+      }
+    } catch (e) { /* bỏ qua nếu chưa có file ref */ }
+
     return res.status(200).json({
       configured: true,
       rows,
+      refFeedback,
       analytics,
       rounds: enrichedRounds,
       activeRoundId: activeId,

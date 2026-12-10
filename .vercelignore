@@ -11,6 +11,7 @@
 # 2. Tài liệu kỹ thuật, Thiết kế & Markdown (Tránh lộ cấu trúc ra web tĩnh)
 *.md
 docs/
+dataref/
 *.pdf
 *.docx
 audio/DOC-TRUOC.txt

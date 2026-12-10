@@ -84,6 +84,7 @@
   // State quản trị
   const state = {
     rows: [],
+    refFeedback: [],
     analytics: null,
     inventory: null,
     rounds: [],
@@ -93,6 +94,19 @@
     pageSort: { k: 'hotScore', dir: -1 },
     q: '',
     commentFilter: { chapter: 'all', q: '' },
+    fbFilter: {
+      dataset: 'live',
+      datasetManual: false,
+      day: 'all',
+      segment: 'all',
+      rating: 'all',
+      station: 'all',
+      textOnly: true,
+      q: '',
+      sort: 'newest',
+      view: 'cards',
+      limit: 60
+    },
     source: 'api',
     activeTab: 'tab-community',
     dayFilter: 'all'
@@ -568,6 +582,11 @@
 
     state.source = 'api';
     state.rows = (data.rows || []).map(enrich);
+    state.refFeedback = Array.isArray(data.refFeedback) ? data.refFeedback : [];
+    const liveHasFeedback = state.rows.some((r) => Number(r.rating) > 0 || (r.favStation && r.favStation.trim()) || (r.feedbackComment && r.feedbackComment.trim()));
+    if (!state.fbFilter.datasetManual) {
+      state.fbFilter.dataset = (!liveHasFeedback && state.refFeedback.length > 0) ? 'ref' : 'live';
+    }
     state.analytics = data.analytics || null;
     state.inventory = data.inventory || null;
     state.rounds = data.rounds || [];
@@ -582,6 +601,7 @@
   function showLocal(why) {
     state.source = 'local';
     state.rows = localRows().map(enrich);
+    state.refFeedback = [];
     state.analytics = localAnalytics();
     const loc = localInventory();
     state.inventory = loc.inventory;
@@ -2495,6 +2515,449 @@
     renderAnalytics();
     renderInventory();
     renderPeople();
+    renderFeedback();
+  }
+
+  // =========================================================================
+  // TAB 4: DANH SÁCH FEEDBACK & CẢM NHẬN SỰ KIỆN (LIVE REDIS & DATA REF)
+  // =========================================================================
+  const FB_STATION_DEFS = [
+    { id: '1', key: 'Trạm 1 (Chuyện nhà ngày 23 - Tôn Kính)', short: 'Trạm 1: Tôn Kính', match: /trạm\s*1|tôn\s*kính/i, color: '#ef4444' },
+    { id: '2', key: 'Trạm 2 (Bếp nhà còn ấm - Mái Ấm)', short: 'Trạm 2: Mái Ấm', match: /trạm\s*2|mái\s*ấm/i, color: '#f59e0b' },
+    { id: '3', key: 'Trạm 3 (Một năm nhìn lại - Nhìn Lại)', short: 'Trạm 3: Nhìn Lại', match: /trạm\s*3|nhìn\s*lại/i, color: '#3b82f6' },
+    { id: '4', key: 'Trạm 4 (Gieo điều lành - Hướng Thiện)', short: 'Trạm 4: Hướng Thiện', match: /trạm\s*4|hướng\s*thiện/i, color: '#10b981' }
+  ];
+
+  const isTAUser = (age) => {
+    const s = String(age || '').trim();
+    return Boolean(s && /18\s*[–-]\s*24/.test(s));
+  };
+
+  function getStationId(fav) {
+    const s = String(fav || '');
+    const found = FB_STATION_DEFS.find((d) => d.match.test(s));
+    return found ? found.id : '';
+  }
+
+  function getRawFeedbackDataset() {
+    const fb = state.fbFilter;
+    const refBtn = $('#btn-fb-src-ref');
+    const hasRef = Array.isArray(state.refFeedback) && state.refFeedback.length > 0;
+    if (refBtn) refBtn.hidden = !hasRef;
+
+    if (fb.dataset === 'ref' && hasRef) {
+      return state.refFeedback.map((item, idx) => ({
+        id: item.pid || `ref-${idx}`,
+        pid: item.pid || '—',
+        name: item.name || '(Ẩn danh)',
+        age: item.age || '',
+        isTA: typeof item.isTA === 'boolean' ? item.isTA : isTAUser(item.age),
+        source: item.source || '',
+        round: item.round || '',
+        prizeTxt: item.prizeName || '',
+        favStation: item.favStation || '',
+        stationId: getStationId(item.favStation),
+        rating: Number(item.rating) || 0,
+        feedbackComment: (item.feedbackComment || '').trim(),
+        created: Number(item.created || 0),
+        seen: Number(item.seen || item.created || 0),
+        fbTime: Number(item.seen || item.created || 0),
+        dateKey: getRowDateKey({ created: item.created, seen: item.seen })
+      }));
+    }
+
+    // Dữ liệu trực tiếp từ hệ thống (state.rows)
+    return (state.rows || [])
+      .filter((r) => Number(r.rating) > 0 || (r.favStation && r.favStation.trim()) || (r.feedbackComment && r.feedbackComment.trim()))
+      .map((r, idx) => {
+        const dKey = getRowDateKey(r);
+        const roundMap = {
+          '2026-11-13': 'Đợt 1: Ngày 13/11',
+          '2026-11-14': 'Đợt 2: Ngày 14/11',
+          '2026-11-15': 'Đợt 3: Ngày 15/11',
+          round_1: 'Đợt 1: Ngày 13/11',
+          round_2: 'Đợt 2: Ngày 14/11',
+          round_3: 'Đợt 3: Ngày 15/11'
+        };
+        const prizeKey = r.checkoutPrize || (r.prizes && r.prizes[0]) || '';
+        const prizeTxt = prizeKey && prizeKey !== 'none' ? (PRIZE_LABEL[prizeKey] || prizeKey) : '';
+        return {
+          id: r.pid || r.vid || `live-${idx}`,
+          pid: r.pid || '—',
+          name: r.name || '(Chưa đặt tên)',
+          age: r.age || '',
+          isTA: isTAUser(r.age),
+          source: r.source || '',
+          round: roundMap[r.checkoutRound] || roundMap[dKey] || '',
+          prizeTxt,
+          favStation: (r.favStation || '').trim(),
+          stationId: getStationId(r.favStation),
+          rating: Number(r.rating) || 0,
+          feedbackComment: (r.feedbackComment || '').trim(),
+          created: Number(r.created || r.first || 0),
+          seen: Number(r.seen || 0),
+          fbTime: Number(r.feedbackAt || r.claimedAt || r.seen || r.created || 0),
+          dateKey: dKey
+        };
+      });
+  }
+
+  function getFeedbackScopedData() {
+    const fb = state.fbFilter;
+    const allItems = getRawFeedbackDataset();
+
+    // Tách danh sách ngày có mặt trong dataset feedback
+    const dayCounts = new Map();
+    EVENT_DAY_SPECS.forEach((s) => dayCounts.set(s.key, 0));
+    allItems.forEach((item) => {
+      if (item.dateKey) dayCounts.set(item.dateKey, (dayCounts.get(item.dateKey) || 0) + 1);
+    });
+
+    const dayMatched = fb.day === 'all' ? allItems : allItems.filter((x) => x.dateKey === fb.day);
+    const segMatched = dayMatched.filter((x) => {
+      if (fb.segment === 'ta') return x.isTA;
+      if (fb.segment === 'non-ta') return !x.isTA;
+      return true;
+    });
+
+    // Bộ lọc chi tiết cho danh sách hiển thị
+    const listFiltered = segMatched.filter((x) => {
+      if (fb.textOnly && !x.feedbackComment) return false;
+      if (fb.rating === '5' && x.rating !== 5) return false;
+      if (fb.rating === '4' && x.rating !== 4) return false;
+      if (fb.rating === '3' && x.rating !== 3) return false;
+      if (fb.rating === 'low' && (x.rating === 0 || x.rating > 2)) return false;
+      if (fb.station !== 'all' && x.stationId !== fb.station) return false;
+      if (fb.q) {
+        const q = fb.q;
+        const hay = `${x.pid} ${x.name} ${x.source} ${x.age} ${x.favStation} ${x.feedbackComment}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    listFiltered.sort((a, b) => {
+      if (fb.sort === 'rating-desc') return (b.rating - a.rating) || ((b.fbTime || 0) - (a.fbTime || 0));
+      if (fb.sort === 'rating-asc') return (a.rating - b.rating) || ((b.fbTime || 0) - (a.fbTime || 0));
+      return (b.fbTime || 0) - (a.fbTime || 0);
+    });
+
+    return { allItems, dayCounts, segMatched, listFiltered };
+  }
+
+  function renderFeedback() {
+    const wrap = $('#feedback-list-wrap');
+    if (!wrap) return;
+    const fb = state.fbFilter;
+    const { allItems, dayCounts, segMatched, listFiltered } = getFeedbackScopedData();
+
+    // Cập nhật nút nguồn dữ liệu & mô tả
+    $$('#fb-source-switch .fb-source-btn').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.fbSrc === fb.dataset);
+    });
+    const srcDesc = $('#fb-source-desc');
+    if (srcDesc) {
+      const textTotalAll = allItems.filter((x) => x.feedbackComment).length;
+      srcDesc.textContent = fb.dataset === 'ref'
+        ? `Đang xem Data Ref từ file Excel Báo Cáo (13–15/11/2026): ${allItems.length} lượt đánh giá · ${textTotalAll} góp ý chi tiết.`
+        : `Dữ liệu thời gian thực từ hệ thống (${state.source === 'api' ? 'Upstash Redis' : 'Cục bộ'}): ${allItems.length} lượt đánh giá · ${textTotalAll} góp ý chi tiết.`;
+    }
+
+    // Badge đếm tổng góp ý text trên tab
+    const tabBadge = $('#tab-feedback-badge');
+    if (tabBadge) {
+      const totalText = allItems.filter((x) => x.feedbackComment).length;
+      tabBadge.textContent = totalText.toLocaleString('vi-VN');
+      tabBadge.title = `${totalText} góp ý text / ${allItems.length} lượt đánh giá`;
+    }
+
+    // Nút lọc Ngày
+    const dayNav = $('#fb-day-pills');
+    if (dayNav) {
+      const pills = [
+        { key: 'all', label: 'Tất cả ngày', count: allItems.length, textCnt: allItems.filter((x) => x.feedbackComment).length }
+      ];
+      Array.from(dayCounts.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .forEach(([k, cnt]) => {
+          if (cnt === 0 && !EVENT_DAY_SPECS.some((s) => s.key === k)) return;
+          const spec = EVENT_DAY_SPECS.find((s) => s.key === k);
+          const lbl = spec ? spec.label : k.split('-').reverse().join('/');
+          const tCnt = allItems.filter((x) => x.dateKey === k && x.feedbackComment).length;
+          pills.push({ key: k, label: lbl, count: cnt, textCnt: tCnt });
+        });
+
+      dayNav.innerHTML = pills
+        .map(
+          (p) => `
+          <button type="button" class="day-pill ${fb.day === p.key ? 'is-active' : ''}" data-fb-day="${p.key}">
+            <i class="ph ${p.key === 'all' ? 'ph-calendar' : 'ph-calendar-blank'}"></i>
+            <span>${esc(p.label)}</span>
+            <span class="dp-count">${p.count} sao · ${p.textCnt} góp ý</span>
+          </button>
+        `
+        )
+        .join('');
+
+      $$('.day-pill', dayNav).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          fb.day = btn.dataset.fbDay;
+          fb.limit = 60;
+          renderFeedback();
+        });
+      });
+    }
+
+    // Sync checkbox label highlight
+    const textLbl = $('#fb-text-toggle-lbl');
+    if (textLbl) textLbl.classList.toggle('is-active', fb.textOnly);
+
+    // Tính KPIs trên segMatched (theo Ngày + Đối tượng đã chọn)
+    const rated = segMatched.filter((x) => x.rating > 0);
+    const totalRated = rated.length;
+    const avgStar = totalRated ? (rated.reduce((s, x) => s + x.rating, 0) / totalRated).toFixed(2).replace(/\.?0+$/, '') : '—';
+    const starBuckets = [5, 4, 3, 2, 1].map((st) => ({
+      star: st,
+      count: rated.filter((x) => x.rating === st).length
+    }));
+    const highSatCnt = starBuckets[0].count + starBuckets[1].count;
+    const highSatPct = totalRated ? Math.round((highSatCnt / totalRated) * 100) : 0;
+    const textItems = segMatched.filter((x) => x.feedbackComment);
+    const textPct = segMatched.length ? Math.round((textItems.length / segMatched.length) * 100) : 0;
+    const taCnt = segMatched.filter((x) => x.isTA).length;
+    const nonTaCnt = segMatched.length - taCnt;
+    const taPct = segMatched.length ? Math.round((taCnt / segMatched.length) * 100) : 0;
+
+    const kpiBox = $('#fb-kpis');
+    if (kpiBox) {
+      const kpis = [
+        {
+          label: 'Điểm hài lòng trung bình',
+          val: totalRated ? `${avgStar} ★` : '—',
+          sub: `Trên ${totalRated.toLocaleString('vi-VN')} lượt đánh giá`,
+          icon: 'ph-star',
+          color: '#eab308'
+        },
+        {
+          label: 'Mức độ hài lòng cao (4–5 ★)',
+          val: `${highSatPct}%`,
+          sub: `5★: ${starBuckets[0].count} · 4★: ${starBuckets[1].count} · 3★: ${starBuckets[2].count}`,
+          icon: 'ph-smiley',
+          color: '#10b981'
+        },
+        {
+          label: 'Góp ý chi tiết (Text)',
+          val: `${textItems.length.toLocaleString('vi-VN')} góp ý`,
+          sub: `${textPct}% người check-out viết cảm nhận`,
+          icon: 'ph-chat-teardrop-text',
+          color: '#3b82f6'
+        },
+        {
+          label: 'Phân bổ đối tượng (TA)',
+          val: `${taPct}% TA`,
+          sub: `TA (18–24): ${taCnt} · Ngoài TA: ${nonTaCnt}`,
+          icon: 'ph-users-three',
+          color: '#8b5cf6'
+        }
+      ];
+      kpiBox.innerHTML = kpis
+        .map(
+          (k) => `
+          <div class="kpi-card" style="padding: 15px 18px;">
+            <div style="position:absolute;top:0;left:0;width:4px;height:100%;background:${k.color};"></div>
+            <div class="kpi-header">
+              <span>${esc(k.label)}</span>
+              <i class="ph-fill ${k.icon}" style="color:${k.color};"></i>
+            </div>
+            <div class="kpi-num" style="font-size: 26px;">${esc(k.val)}</div>
+            <div class="kpi-sub">${esc(k.sub)}</div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    // Phân bổ điểm đánh giá (5★ -> 1★)
+    const rBars = $('#fb-rating-bars');
+    if (rBars) {
+      const denom = Math.max(1, totalRated);
+      const starColors = { 5: '#16a34a', 4: '#22c55e', 3: '#f59e0b', 2: '#f97316', 1: '#ef4444' };
+      rBars.innerHTML = starBuckets
+        .map((b) => {
+          const pct = totalRated ? ((b.count / denom) * 100).toFixed(1) : '0.0';
+          return `
+            <div class="stat-row">
+              <div class="stat-meta">
+                <span class="stat-label">
+                  <strong style="color:#b45309;">${'★'.repeat(b.star)}</strong>
+                  <span>${b.star} sao</span>
+                </span>
+                <span><b>${b.count.toLocaleString('vi-VN')}</b> <small style="color:var(--text-muted);">(${pct}%)</small></span>
+              </div>
+              <div class="stat-bar-track">
+                <div class="stat-bar-fill" style="width:${pct}%; background:${starColors[b.star]};"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Phân bổ Trạm yêu thích
+    const sBars = $('#fb-station-bars');
+    if (sBars) {
+      const stationCounts = FB_STATION_DEFS.map((d) => ({
+        ...d,
+        count: segMatched.filter((x) => x.stationId === d.id).length
+      })).sort((a, b) => b.count - a.count);
+      const stTotal = Math.max(1, stationCounts.reduce((s, d) => s + d.count, 0));
+      sBars.innerHTML = stationCounts
+        .map((st, idx) => {
+          const pct = ((st.count / stTotal) * 100).toFixed(1);
+          return `
+            <div class="stat-row">
+              <div class="stat-meta">
+                <span class="stat-label">
+                  <span>${idx === 0 && st.count > 0 ? '🏆 ' : ''}<strong>${esc(st.short)}</strong></span>
+                </span>
+                <span><b>${st.count.toLocaleString('vi-VN')} lượt</b> <small style="color:var(--text-muted);">(${pct}%)</small></span>
+              </div>
+              <div class="stat-bar-track">
+                <div class="stat-bar-fill" style="width:${pct}%; background:${st.color};"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Danh sách hiển thị
+    const shown = listFiltered.slice(0, fb.limit);
+    const summaryEl = $('#fb-list-summary');
+    if (summaryEl) {
+      summaryEl.textContent = `Hiển thị ${shown.length} / ${listFiltered.length} feedback khớp bộ lọc (trên tổng ${segMatched.length} đánh giá trong phân đoạn).`;
+    }
+
+    const loadMoreWrap = $('#fb-load-more-wrap');
+    if (loadMoreWrap) {
+      loadMoreWrap.hidden = shown.length >= listFiltered.length;
+    }
+
+    if (!shown.length) {
+      wrap.innerHTML = `<div class="empty">Không có feedback nào khớp với bộ lọc hiện tại. Thử bỏ chọn "Chỉ hiện góp ý text" hoặc đổi bộ lọc ngày/sao.</div>`;
+      return;
+    }
+
+    if (fb.view === 'table') {
+      wrap.innerHTML = `
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã thẻ</th>
+                <th>Người tham gia</th>
+                <th>Nhóm</th>
+                <th>Đợt / Ngày</th>
+                <th>Trạm yêu thích</th>
+                <th>Đánh giá</th>
+                <th>Nội dung Feedback</th>
+                <th>Quà</th>
+                <th>Thời gian</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${shown
+                .map(
+                  (x) => `
+                  <tr>
+                    <td><span class="mono">${esc(x.pid)}</span></td>
+                    <td><strong>${esc(x.name)}</strong>${x.source ? `<div style="font-size:11.5px;color:var(--text-muted);max-width:180px;white-space:normal;">${esc(x.source)}</div>` : ''}</td>
+                    <td><span class="fb-tag ${x.isTA ? 'is-ta' : 'is-out'}">${x.isTA ? 'TA 18–24' : 'Ngoài TA'}</span></td>
+                    <td>${esc(x.round || (x.dateKey ? x.dateKey.split('-').reverse().join('/') : '—'))}</td>
+                    <td>${x.favStation ? `<span style="font-weight:600;color:var(--accent);">${esc((FB_STATION_DEFS.find((d) => d.id === x.stationId)?.short) || x.favStation)}</span>` : '—'}</td>
+                    <td>${x.rating ? `<span style="color:#f59e0b;font-weight:700;">${'★'.repeat(x.rating)}</span> <small>(${x.rating}/5)</small>` : '—'}</td>
+                    <td style="white-space:normal; min-width:220px; max-width:360px; line-height:1.45;">${x.feedbackComment ? esc(x.feedbackComment) : '<span class="fb-no-quote">(Không kèm text)</span>'}</td>
+                    <td>${esc(x.prizeTxt || '—')}</td>
+                    <td>${x.fbTime ? formatVNDateTime(x.fbTime) : '—'}</td>
+                  </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } else {
+      wrap.innerHTML = `
+        <div class="fb-cards-grid">
+          ${shown
+            .map(
+              (x) => `
+              <article class="fb-card ${x.feedbackComment ? 'has-comment' : ''}">
+                <div class="fb-card-top">
+                  <div class="fb-user-meta">
+                    <div class="fb-user-name">
+                      <span>${esc(x.name)}</span>
+                      <span class="fb-pid-badge">${esc(x.pid)}</span>
+                    </div>
+                    <small style="color:var(--text-muted); font-size:12px;">
+                      ${x.age ? esc(x.age) : 'Chưa rõ tuổi'}${x.source ? ` · ${esc(x.source)}` : ''}
+                    </small>
+                  </div>
+                  ${x.rating ? `<span class="fb-stars-pill" title="${x.rating}/5 sao">${'★'.repeat(x.rating)} <span>${x.rating}.0</span></span>` : ''}
+                </div>
+
+                ${
+                  x.feedbackComment
+                    ? `<div class="fb-quote-box">“${esc(x.feedbackComment)}”</div>`
+                    : `<div class="fb-no-quote"><i class="ph ph-star-half"></i> Chỉ đánh giá sao & bình chọn trạm yêu thích</div>`
+                }
+
+                <div class="fb-tags-row">
+                  <span class="fb-tag ${x.isTA ? 'is-ta' : 'is-out'}">${x.isTA ? 'TA 18–24 tuổi' : 'Ngoài TA'}</span>
+                  ${x.favStation ? `<span class="fb-tag is-station"><i class="ph-fill ph-heart"></i> ${esc(x.favStation.split('(')[0].trim())}</span>` : ''}
+                  ${x.prizeTxt ? `<span class="fb-tag is-gift"><i class="ph-fill ph-gift"></i> ${esc(x.prizeTxt)}</span>` : ''}
+                </div>
+
+                <div class="fb-card-foot">
+                  <span><i class="ph ph-calendar-blank"></i> ${esc(x.round || (x.dateKey ? x.dateKey.split('-').reverse().join('/') : 'Sự kiện'))}</span>
+                  <span><i class="ph ph-clock"></i> ${x.fbTime ? formatVNDateTime(x.fbTime) : '—'}</span>
+                </div>
+              </article>
+            `
+            )
+            .join('')}
+        </div>`;
+    }
+  }
+
+  function exportFeedbackCSV() {
+    const { listFiltered } = getFeedbackScopedData();
+    const head = [
+      'Ngày sự kiện', 'Đợt sự kiện', 'Nhóm đối tượng', 'Mã thẻ', 'Tên',
+      'Độ tuổi', 'Kênh / Trường', 'Trạm thích nhất', 'Đánh giá (sao)',
+      'Nội dung Feedback', 'Quà đã nhận', 'Thời gian (VN)'
+    ];
+    const cell = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+    const lines = listFiltered.map((x) => [
+      x.dateKey ? x.dateKey.split('-').reverse().join('/') : '',
+      x.round || '',
+      x.isTA ? 'TA (18-24 tuổi)' : 'Ngoài TA',
+      x.pid || '',
+      x.name || '',
+      x.age || '',
+      x.source || '',
+      x.favStation || '',
+      x.rating || '',
+      x.feedbackComment || '',
+      x.prizeTxt || '',
+      x.fbTime ? formatVNDateTime(x.fbTime) : ''
+    ].map(cell).join(','));
+
+    const blob = new Blob(['\ufeff' + [head.map(cell).join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `chuyen-nha-tao-feedback-${state.fbFilter.dataset}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   // =========================================================================
@@ -2913,6 +3376,72 @@
       state.commentFilter.q = e.target.value.trim().toLowerCase();
       renderCommentsFeed();
     });
+
+    // Bộ lọc & thao tác Tab Feedback
+    $$('#fb-source-switch .fb-source-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.fbFilter.dataset = btn.dataset.fbSrc || 'live';
+        state.fbFilter.datasetManual = true;
+        state.fbFilter.day = 'all';
+        state.fbFilter.limit = 60;
+        renderFeedback();
+      });
+    });
+
+    $('#fb-segment-filter')?.addEventListener('change', (e) => {
+      state.fbFilter.segment = e.target.value;
+      state.fbFilter.limit = 60;
+      renderFeedback();
+    });
+
+    $('#fb-rating-filter')?.addEventListener('change', (e) => {
+      state.fbFilter.rating = e.target.value;
+      state.fbFilter.limit = 60;
+      renderFeedback();
+    });
+
+    $('#fb-station-filter')?.addEventListener('change', (e) => {
+      state.fbFilter.station = e.target.value;
+      state.fbFilter.limit = 60;
+      renderFeedback();
+    });
+
+    $('#fb-text-only')?.addEventListener('change', (e) => {
+      state.fbFilter.textOnly = e.target.checked;
+      state.fbFilter.limit = 60;
+      renderFeedback();
+    });
+
+    $('#fb-search')?.addEventListener('input', (e) => {
+      state.fbFilter.q = e.target.value.trim().toLowerCase();
+      state.fbFilter.limit = 60;
+      renderFeedback();
+    });
+
+    $('#fb-sort-select')?.addEventListener('change', (e) => {
+      state.fbFilter.sort = e.target.value;
+      renderFeedback();
+    });
+
+    $$('.fb-view-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.fbFilter.view = btn.dataset.fbView || 'cards';
+        $$('.fb-view-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+        renderFeedback();
+      });
+    });
+
+    $('#btn-fb-load-more')?.addEventListener('click', () => {
+      state.fbFilter.limit += 60;
+      renderFeedback();
+    });
+
+    $('#btn-fb-show-all')?.addEventListener('click', () => {
+      state.fbFilter.limit = 10000;
+      renderFeedback();
+    });
+
+    $('#btn-export-feedback-csv')?.addEventListener('click', exportFeedbackCSV);
   }
 
   initEvents();

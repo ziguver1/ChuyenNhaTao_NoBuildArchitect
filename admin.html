@@ -303,8 +303,105 @@
       height: 100%; border-radius: 999px; transition: width .3s ease;
     }
 
+    /* Feedback Tab Styles */
+    .tab-badge-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 22px; height: 20px; padding: 0 7px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; background: var(--surface-2); color: var(--text-muted);
+    }
+    .adm-tab-btn.is-active .tab-badge-pill {
+      background: var(--accent); color: #fff;
+    }
+    .fb-source-switch {
+      display: inline-flex; gap: 6px; padding: 4px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--line); flex-wrap: wrap;
+    }
+    .fb-source-btn {
+      border: 0; background: transparent; padding: 7px 14px; border-radius: 9px;
+      font-size: 13px; font-weight: 700; color: var(--text-muted); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: all .15s ease;
+    }
+    .fb-source-btn.is-active {
+      background: var(--surface); color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .fb-filter-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line);
+    }
+    .fb-filter-group {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1;
+    }
+    .fb-filter-bar select, .fb-sort-select {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--surface); font-size: 13px; font-weight: 600; color: var(--ink);
+    }
+    .fb-text-toggle {
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px;
+      border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface);
+      font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; user-select: none;
+    }
+    .fb-text-toggle.is-active {
+      border-color: var(--accent); background: rgba(184, 36, 28, 0.08); color: var(--accent);
+    }
+    .fb-view-toggle {
+      display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--line);
+    }
+    .fb-view-btn {
+      border: 0; background: transparent; padding: 6px 10px; border-radius: 7px;
+      font-size: 12.5px; font-weight: 700; color: var(--text-muted); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .fb-view-btn.is-active { background: var(--accent); color: #fff; }
+    .fb-cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px;
+    }
+    @media (max-width: 520px) { .fb-cards-grid { grid-template-columns: minmax(0, 1fr); } }
+    .fb-card {
+      padding: 16px 18px; border-radius: 16px; background: var(--surface);
+      border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.025); transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .fb-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
+    .fb-card.has-comment { border-left: 4px solid #f59e0b; }
+    .fb-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .fb-user-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .fb-user-name { font-size: 15px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .fb-pid-badge {
+      font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; font-weight: 700;
+      padding: 2px 7px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-muted);
+    }
+    .fb-stars-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px;
+      background: #fef3c7; color: #b45309; font-size: 13px; font-weight: 800; flex-shrink: 0;
+    }
+    .fb-quote-box {
+      padding: 11px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
+      font-size: 14px; line-height: 1.5; color: var(--ink); font-style: normal; word-break: break-word;
+    }
+    .fb-no-quote {
+      font-size: 12.5px; color: var(--text-muted); font-style: italic;
+    }
+    .fb-tags-row {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .fb-tag {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--ink);
+    }
+    .fb-tag.is-station { background: rgba(184, 36, 28, 0.08); color: var(--accent); }
+    .fb-tag.is-ta { background: #dbeafe; color: #1e40af; }
+    .fb-tag.is-out { background: #f3e8ff; color: #6b21a8; }
+    .fb-tag.is-gift { background: #dcfce7; color: #166534; }
+    .fb-card-foot {
+      margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--line);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--text-muted); flex-wrap: wrap;
+    }
+
     @media print {
-      .adm-head, .adm-tabs, #tab-community, #tab-wheel, #tab-people, .notice, .no-print { display: none !important; }
+      .adm-head, .adm-tabs, #tab-community, #tab-wheel, #tab-people, #tab-feedback, .notice, .no-print { display: none !important; }
       #tab-qr { display: block !important; }
       .adm { padding: 0; } .card { box-shadow: none; border: 0; }
       .qr-grid { grid-template-columns: repeat(2, 1fr); } .qr-card { break-inside: avoid; border: 2px solid #000; }
@@ -347,6 +444,10 @@
         </button>
         <button class="adm-tab-btn" id="tab-btn-people" type="button" role="tab" aria-selected="false" data-tab="tab-people">
           <i class="ph-fill ph-identification-badge"></i> Người tham gia & Hộ chiếu
+        </button>
+        <button class="adm-tab-btn" id="tab-btn-feedback" type="button" role="tab" aria-selected="false" data-tab="tab-feedback">
+          <i class="ph-fill ph-chat-centered-text"></i> Feedback & Cảm nhận
+          <span class="tab-badge-pill" id="tab-feedback-badge">0</span>
         </button>
         <button class="adm-tab-btn" id="tab-btn-qr" type="button" role="tab" aria-selected="false" data-tab="tab-qr">
           <i class="ph-fill ph-qr-code"></i> Mã QR Sự kiện
@@ -948,7 +1049,115 @@
         </div>
       </section>
 
-      <!-- TAB 3: MÃ QR SỰ KIỆN -->
+      <!-- TAB 4: DANH SÁCH FEEDBACK & CẢM NHẬN SỰ KIỆN -->
+      <section class="adm-tab-panel" id="tab-feedback" role="tabpanel" hidden>
+        <!-- Thanh nguồn dữ liệu & xuất CSV Feedback -->
+        <div class="card" style="padding: 18px 20px; display: grid; gap: 14px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <h2 class="sec-title" style="margin-bottom: 2px;">
+                <i class="ph-fill ph-chat-centered-text" style="color: var(--accent);"></i>
+                Danh Sách Feedback & Cảm Nhận Người Tham Gia
+              </h2>
+              <p class="sec-sub" id="fb-source-desc" style="margin-bottom: 0;">
+                Tổng hợp đánh giá sao, trạm trải nghiệm yêu thích nhất và toàn bộ góp ý chi tiết sau khi check-out.
+              </p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <div class="fb-source-switch" id="fb-source-switch" role="group" aria-label="Chọn nguồn dữ liệu feedback">
+                <button type="button" class="fb-source-btn is-active" data-fb-src="live">
+                  <i class="ph-fill ph-broadcast"></i> Hệ thống trực tiếp
+                </button>
+                <button type="button" class="fb-source-btn" data-fb-src="ref" id="btn-fb-src-ref" hidden>
+                  <i class="ph-fill ph-file-xls"></i> Data Ref (13–15/11)
+                </button>
+              </div>
+              <button class="btn btn-primary btn-sm" type="button" id="btn-export-feedback-csv">
+                <i class="ph ph-file-csv"></i> Xuất CSV Feedback
+              </button>
+            </div>
+          </div>
+
+          <!-- Lọc theo ngày sự kiện -->
+          <div class="day-pill-nav" id="fb-day-pills"></div>
+
+          <!-- Bộ lọc chuyên sâu: Nhóm TA, Số sao, Trạm yêu thích, Chỉ góp ý text, Tìm kiếm -->
+          <div class="fb-filter-bar">
+            <div class="fb-filter-group">
+              <select id="fb-segment-filter" aria-label="Lọc nhóm đối tượng">
+                <option value="all">Tất cả đối tượng</option>
+                <option value="ta">TA (18–24 tuổi)</option>
+                <option value="non-ta">Ngoài TA</option>
+              </select>
+              <select id="fb-rating-filter" aria-label="Lọc theo số sao">
+                <option value="all">Tất cả đánh giá sao</option>
+                <option value="5">5 ★ (Tuyệt vời)</option>
+                <option value="4">4 ★ (Rất tốt)</option>
+                <option value="3">3 ★ (Ổn / Khá)</option>
+                <option value="low">1–2 ★ (Cần cải thiện)</option>
+              </select>
+              <select id="fb-station-filter" aria-label="Lọc theo trạm thích nhất">
+                <option value="all">Tất cả các trạm</option>
+                <option value="1">Trạm 1: Tôn Kính</option>
+                <option value="2">Trạm 2: Mái Ấm</option>
+                <option value="3">Trạm 3: Nhìn Lại</option>
+                <option value="4">Trạm 4: Hướng Thiện</option>
+              </select>
+              <label class="fb-text-toggle is-active" id="fb-text-toggle-lbl" for="fb-text-only">
+                <input type="checkbox" id="fb-text-only" checked style="accent-color: var(--accent);">
+                <span>Chỉ hiện góp ý text</span>
+              </label>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <input class="input" id="fb-search" type="search" placeholder="Tìm tên, mã thẻ, trường, góp ý..." aria-label="Tìm feedback" style="min-width: 220px; padding: 8px 12px; font-size: 13px;">
+              <select class="fb-sort-select" id="fb-sort-select" aria-label="Sắp xếp feedback">
+                <option value="newest">Mới nhất</option>
+                <option value="rating-desc">Sao cao → thấp</option>
+                <option value="rating-asc">Sao thấp → cao</option>
+              </select>
+              <div class="fb-view-toggle" role="group" aria-label="Kiểu hiển thị">
+                <button type="button" class="fb-view-btn is-active" data-fb-view="cards" title="Xem dạng thẻ"><i class="ph ph-squares-four"></i> Thẻ</button>
+                <button type="button" class="fb-view-btn" data-fb-view="table" title="Xem dạng bảng"><i class="ph ph-table"></i> Bảng</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 KPI Tóm tắt Feedback -->
+        <div class="kpi-grid" id="fb-kpis" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));"></div>
+
+        <!-- Phân bổ Sao & Trạm Yêu Thích (2 cột) -->
+        <div class="row-2col">
+          <div class="card">
+            <h3 class="sec-title"><i class="ph-fill ph-star" style="color: #eab308;"></i> Phân Bổ Điểm Hài Lòng (5 ★ → 1 ★)</h3>
+            <p class="sec-sub" id="fb-rating-sub">Tỉ trọng mức độ hài lòng của người tham gia sau trải nghiệm.</p>
+            <div class="sentiment-list" id="fb-rating-bars"></div>
+          </div>
+          <div class="card">
+            <h3 class="sec-title"><i class="ph-fill ph-heart" style="color: #e11d48;"></i> Bình Chọn Trạm Được Yêu Thích Nhất</h3>
+            <p class="sec-sub" id="fb-station-sub">Số lượt bình chọn yêu thích cho 4 trạm sự kiện.</p>
+            <div class="sentiment-list" id="fb-station-bars"></div>
+          </div>
+        </div>
+
+        <!-- Danh sách Feedback (Thẻ hoặc Bảng) -->
+        <div class="card">
+          <div class="toolbar" style="margin-bottom: 14px;">
+            <div>
+              <h3 class="sec-title" style="margin-bottom: 2px;"><i class="ph-fill ph-quotes"></i> Chi Tiết Feedback Đã Lọc</h3>
+              <p class="sec-sub" id="fb-list-summary" style="margin-bottom: 0;">Đang tải danh sách...</p>
+            </div>
+            <div id="fb-pagination-top" style="display:flex; gap:8px; align-items:center;"></div>
+          </div>
+          <div id="feedback-list-wrap"></div>
+          <div id="fb-load-more-wrap" style="margin-top: 16px; text-align: center;" hidden>
+            <button type="button" class="btn btn-quiet btn-sm" id="btn-fb-load-more"><i class="ph ph-plus"></i> Xem thêm 60 feedback</button>
+            <button type="button" class="btn btn-quiet btn-sm" id="btn-fb-show-all" style="margin-left: 6px;">Hiển thị tất cả</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MÃ QR SỰ KIỆN -->
       <section class="adm-tab-panel" id="tab-qr" role="tabpanel" hidden>
         <div class="card" aria-labelledby="qr-title">
           <div class="toolbar" style="flex-wrap: wrap; gap: 12px;">
@@ -982,7 +1191,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="admin.js" defer></script>
+  <script src="admin.js?v=2" defer></script>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
       const p = new URLSearchParams(location.search);
