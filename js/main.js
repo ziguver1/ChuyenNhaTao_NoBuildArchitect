@@ -30,7 +30,7 @@ import {
   renderTicket,
   renderRegister,
   addStamp
-} from './features/passport/ticket-ui.js';
+} from './features/passport/ticket-ui.js?v=4.2';
 import {
   startPolling,
   initPollingObserver,
@@ -42,7 +42,7 @@ import {
   initUgcUI,
   renderLetter,
   unlockTest
-} from './features/ugc-letter/letter-ui.js?v=4.1';
+} from './features/ugc-letter/letter-ui.js?v=4.2';
 import { initLaSoBackground } from './effects/gold-dust.js';
 import { initSceneCanvas } from './effects/scene-canvas.js';
 import { initBookPassportTransition } from './effects/transitions.js';
