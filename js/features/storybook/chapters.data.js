@@ -36,12 +36,13 @@ export const CHAPTERS = [
       desc: 'Dám nhìn lại thật lòng mình để sống tốt hơn.',
       img: 'images/huychuong/huychuong1.webp'
     },
-    // Danh sách 4 trang ảnh chương 2
+    // Danh sách 5 trang ảnh chương 2
     pages: [
-      'images/sach/c2_trang1.webp',
-      'images/sach/c2_trang2.webp',
-      'images/sach/c2_trang3.webp',
-      'images/sach/c2_trang4.webp'
+      'images/sach/c2_trang1_v2.webp',
+      'images/sach/c2_trang2_v2.webp',
+      'images/sach/c2_trang3_v2.webp',
+      'images/sach/c2_trang4_v2.webp',
+      'images/sach/c2_trang5_v2.webp'
     ]
   },
   {
@@ -79,7 +80,7 @@ export const CHAPTERS = [
     },
     // Danh sách 5 trang ảnh chương 4
     pages: [
-      'images/sach/c4_trang1.webp',
+      'images/sach/c4_trang1_v2.webp',
       'images/sach/c4_trang2.webp',
       'images/sach/c4_trang3.webp',
       'images/sach/c4_trang4.webp',
@@ -136,6 +137,19 @@ export function computePagination() {
 
 // Khởi chạy tính toán ngay khi module nạp
 computePagination();
+
+/**
+ * Mã cố định của từng trang, dùng cho cảm xúc, bình luận, chia sẻ và thống kê.
+ * Chương 2 được chèn thêm một trang ở vị trí 11 (trang 3/5): trang này nhận mã mới 29,
+ * các trang sau giữ mã cũ để dữ liệu đã lưu không bị lệch sang trang khác.
+ * Phải khớp với PAGE_META trong admin.js và api/admin.js.
+ */
+const INSERTED_PAGE = 11;
+const INSERTED_PAGE_ID = 29;
+P.id = (p) => {
+  if (p < INSERTED_PAGE) return p;
+  return p === INSERTED_PAGE ? INSERTED_PAGE_ID : p - 1;
+};
 
 export const chapterOfPage = (p) => {
   for (let i = 0; i < CHAPTERS.length; i++) {

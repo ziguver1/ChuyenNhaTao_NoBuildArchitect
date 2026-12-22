@@ -19,10 +19,11 @@ const PAGE_META = [
   { page: 'p_7', index: 7, label: 'Chương I: Mái ấm · Trang 5/5', chapter: 'ch1' },
   { page: 'p_8', index: 8, label: 'Chương I: Mái ấm · Huy hiệu', chapter: 'ch1' },
   // Chương 2: Tôn kính
-  { page: 'p_9', index: 9, label: 'Chương II: Tôn kính · Trang 1/4', chapter: 'ch2' },
-  { page: 'p_10', index: 10, label: 'Chương II: Tôn kính · Trang 2/4', chapter: 'ch2' },
-  { page: 'p_11', index: 11, label: 'Chương II: Tôn kính · Trang 3/4', chapter: 'ch2' },
-  { page: 'p_12', index: 12, label: 'Chương II: Tôn kính · Trang 4/4', chapter: 'ch2' },
+  { page: 'p_9', index: 9, label: 'Chương II: Tôn kính · Trang 1/5', chapter: 'ch2' },
+  { page: 'p_10', index: 10, label: 'Chương II: Tôn kính · Trang 2/5', chapter: 'ch2' },
+  { page: 'p_29', index: 29, label: 'Chương II: Tôn kính · Trang 3/5', chapter: 'ch2' },
+  { page: 'p_11', index: 11, label: 'Chương II: Tôn kính · Trang 4/5', chapter: 'ch2' },
+  { page: 'p_12', index: 12, label: 'Chương II: Tôn kính · Trang 5/5', chapter: 'ch2' },
   { page: 'p_13', index: 13, label: 'Chương II: Tôn kính · Huy hiệu', chapter: 'ch2' },
   // Chương 3: Nhìn lại
   { page: 'p_14', index: 14, label: 'Chương III: Nhìn lại · Trang 1/5', chapter: 'ch3' },

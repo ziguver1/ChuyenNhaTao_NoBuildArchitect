@@ -232,7 +232,7 @@ export function goPage(p) {
 }
 
 export function onPageChange(p) {
-  if (p !== book.page) measure('flip', { p });
+  if (p !== book.page) measure('flip', { p: P.id ? P.id(p) : p });
   book.page = p;
   store.set('page', p);
   stopVoice();

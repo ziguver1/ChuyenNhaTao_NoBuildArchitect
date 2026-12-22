@@ -651,7 +651,8 @@ function initReactionPicker() {
 // =========================================================================
 export function onFlipbookPageChanged(pageIndex) {
   currentPageIndex = pageIndex;
-  currentPageKey = `p_${pageIndex}`;
+  // P.id có thể chưa có nếu trình duyệt còn giữ chapters.data.js bản cũ
+  currentPageKey = `p_${P.id ? P.id(pageIndex) : pageIndex}`;
 
   const actionsBar = $('#ig-book-actions');
   const isBadge = CHAPTERS.some((c) => c.badgePage === pageIndex);
