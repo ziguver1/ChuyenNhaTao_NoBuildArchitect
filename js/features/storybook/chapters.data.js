@@ -15,12 +15,16 @@ export const CHAPTERS = [
       desc: 'Giữ lửa bằng sự lắng nghe và bao dung.',
       img: 'images/huychuong/huychuong2.webp'
     },
-    // Danh sách 5 trang ảnh chương 1
+    // Danh sách 9 trang ảnh chương 1 (trang 4 đến 8 kể sự tích Ông Táo)
     pages: [
       'images/sach/Trang1.webp',
       'images/sach/Trang2.webp',
       'images/sach/Trang3.webp',
-      'images/sach/Trang4.webp',
+      'images/sach/c1_trang4_v2.webp',
+      'images/sach/c1_trang5_v2.webp',
+      'images/sach/c1_trang6_v2.webp',
+      'images/sach/c1_trang7_v2.webp',
+      'images/sach/c1_trang8_v2.webp',
       'images/sach/Trang5.webp'
     ]
   },
@@ -38,11 +42,11 @@ export const CHAPTERS = [
     },
     // Danh sách 5 trang ảnh chương 2
     pages: [
-      'images/sach/c2_trang1_v2.webp',
+      'images/sach/c2_trang1_v3.webp',
       'images/sach/c2_trang2_v2.webp',
       'images/sach/c2_trang3_v2.webp',
-      'images/sach/c2_trang4_v2.webp',
-      'images/sach/c2_trang5_v2.webp'
+      'images/sach/c2_trang4_v3.webp',
+      'images/sach/c2_trang5_v3.webp'
     ]
   },
   {
@@ -140,16 +144,19 @@ computePagination();
 
 /**
  * Mã cố định của từng trang, dùng cho cảm xúc, bình luận, chia sẻ và thống kê.
- * Chương 2 được chèn thêm một trang ở vị trí 11 (trang 3/5): trang này nhận mã mới 29,
- * các trang sau giữ mã cũ để dữ liệu đã lưu không bị lệch sang trang khác.
- * Phải khớp với PAGE_META trong admin.js và api/admin.js.
+ * Trang chèn thêm nhận mã mới (từ 29 trở đi), trang cũ giữ mã cũ
+ * để dữ liệu đã lưu không bị lệch sang trang khác.
+ * Thứ tự trong bảng là thứ tự trang trong sách. Phải khớp với PAGE_META trong admin.js và api/admin.js.
  */
-const INSERTED_PAGE = 11;
-const INSERTED_PAGE_ID = 29;
-P.id = (p) => {
-  if (p < INSERTED_PAGE) return p;
-  return p === INSERTED_PAGE ? INSERTED_PAGE_ID : p - 1;
-};
+const PAGE_IDS = [
+  0, 1, 2,                              // bìa, lời mở đầu, mục lục
+  3, 4, 5, 6, 30, 31, 32, 33, 7, 8,     // chương 1: 9 trang + huy hiệu
+  9, 10, 29, 11, 12, 13,                // chương 2: 5 trang + huy hiệu
+  14, 15, 16, 17, 18, 19,               // chương 3: 5 trang + huy hiệu
+  20, 21, 22, 23, 24, 25,               // chương 4: 5 trang + huy hiệu
+  26, 27, 28                            // tổng kết, sự kiện, bìa sau
+];
+P.id = (p) => (PAGE_IDS[p] === undefined ? p : PAGE_IDS[p]);
 
 export const chapterOfPage = (p) => {
   for (let i = 0; i < CHAPTERS.length; i++) {

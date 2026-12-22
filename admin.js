@@ -22,7 +22,7 @@
     ['Trạm Hướng Thiện', 'HUONG4']
   ];
   const PRIZE_LABEL = { keychain: 'Móc khoá', sticker: 'Sticker', tote: 'Túi tote', blindbox: 'Blindbox', none: 'Không trúng' };
-  const PAGE_COUNT = 30;
+  const PAGE_COUNT = 34;
 
   const CARP_INFO = {
     maiam: { name: 'Mái Ấm', meaning: 'Gia đình & Hòa thuận', color: '#f59e0b', img: 'images/reaction/maiam.webp' },
@@ -43,11 +43,15 @@
     { page: 'p_1', index: 1, label: 'Lời mở đầu', chapter: 'chung' },
     { page: 'p_2', index: 2, label: 'Mục lục', chapter: 'chung' },
     // Chương 1: Mái ấm
-    { page: 'p_3', index: 3, label: 'Chương I: Mái ấm · Trang 1/5', chapter: 'ch1' },
-    { page: 'p_4', index: 4, label: 'Chương I: Mái ấm · Trang 2/5', chapter: 'ch1' },
-    { page: 'p_5', index: 5, label: 'Chương I: Mái ấm · Trang 3/5', chapter: 'ch1' },
-    { page: 'p_6', index: 6, label: 'Chương I: Mái ấm · Trang 4/5', chapter: 'ch1' },
-    { page: 'p_7', index: 7, label: 'Chương I: Mái ấm · Trang 5/5', chapter: 'ch1' },
+    { page: 'p_3', index: 3, label: 'Chương I: Mái ấm · Trang 1/9', chapter: 'ch1' },
+    { page: 'p_4', index: 4, label: 'Chương I: Mái ấm · Trang 2/9', chapter: 'ch1' },
+    { page: 'p_5', index: 5, label: 'Chương I: Mái ấm · Trang 3/9', chapter: 'ch1' },
+    { page: 'p_6', index: 6, label: 'Chương I: Mái ấm · Trang 4/9', chapter: 'ch1' },
+    { page: 'p_30', index: 30, label: 'Chương I: Mái ấm · Trang 5/9', chapter: 'ch1' },
+    { page: 'p_31', index: 31, label: 'Chương I: Mái ấm · Trang 6/9', chapter: 'ch1' },
+    { page: 'p_32', index: 32, label: 'Chương I: Mái ấm · Trang 7/9', chapter: 'ch1' },
+    { page: 'p_33', index: 33, label: 'Chương I: Mái ấm · Trang 8/9', chapter: 'ch1' },
+    { page: 'p_7', index: 7, label: 'Chương I: Mái ấm · Trang 9/9', chapter: 'ch1' },
     { page: 'p_8', index: 8, label: 'Chương I: Mái ấm · Huy hiệu', chapter: 'ch1' },
     // Chương 2: Tôn kính
     { page: 'p_9', index: 9, label: 'Chương II: Tôn kính · Trang 1/5', chapter: 'ch2' },
