@@ -39,6 +39,14 @@ images/sach/*Chuong*
 images/sach/*Chương*
 images/sach/*~
 
+# Clip dựng thử lưu trên máy
+/images/sach/demo10s/**/*.mp4
+/images/sach/demo10s/**/*.mov
+/images/sach/demo10s/**/*.m4v
+/images/sach/demo10s/**/*.webm
+/images/sach/demo10s/**/*.mkv
+/images/sach/demo10s/**/*.avi
+
 # 6. File mã nguồn backup tạm thời
 *.backup.js
 app.backup.js
