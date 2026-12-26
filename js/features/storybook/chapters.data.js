@@ -46,7 +46,7 @@ export const CHAPTERS = [
       'images/sach/c2_trang2_v2.webp',
       'images/sach/c2_trang3_v2.webp',
       'images/sach/c2_trang4_v5.webp',
-      'images/sach/c2_trang5_v5.webp'
+      'images/sach/c2_trang5_v6.webp'
     ]
   },
   {
