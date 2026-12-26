@@ -20,11 +20,11 @@ export const CHAPTERS = [
       'images/sach/Trang1.webp',
       'images/sach/Trang2.webp',
       'images/sach/Trang3.webp',
-      'images/sach/c1_trang4_v3.webp',
+      'images/sach/c1_trang4_v4.webp',
       'images/sach/c1_trang5_v3.webp',
       'images/sach/c1_trang6_v3.webp',
-      'images/sach/c1_trang7_v3.webp',
-      'images/sach/c1_trang8_v3.webp',
+      'images/sach/c1_trang7_v4.webp',
+      'images/sach/c1_trang8_v4.webp',
       'images/sach/Trang5.webp'
     ]
   },
@@ -42,11 +42,11 @@ export const CHAPTERS = [
     },
     // Danh sách 5 trang ảnh chương 2
     pages: [
-      'images/sach/c2_trang1_v4.webp',
+      'images/sach/c2_trang1_v5.webp',
       'images/sach/c2_trang2_v2.webp',
       'images/sach/c2_trang3_v2.webp',
-      'images/sach/c2_trang4_v4.webp',
-      'images/sach/c2_trang5_v4.webp'
+      'images/sach/c2_trang4_v5.webp',
+      'images/sach/c2_trang5_v5.webp'
     ]
   },
   {
@@ -64,10 +64,10 @@ export const CHAPTERS = [
     // Danh sách 5 trang ảnh chương 3
     pages: [
       'images/sach/c3_trang1.webp',
-      'images/sach/c3_trang2_v3.webp',
+      'images/sach/c3_trang2_v4.webp',
       'images/sach/c3_trang3.webp',
       'images/sach/c3_trang4.webp',
-      'images/sach/c3_trang5_v3.webp'
+      'images/sach/c3_trang5_v4.webp'
     ]
   },
   {
@@ -84,7 +84,7 @@ export const CHAPTERS = [
     },
     // Danh sách 5 trang ảnh chương 4
     pages: [
-      'images/sach/c4_trang1_v4.webp',
+      'images/sach/c4_trang1_v5.webp',
       'images/sach/c4_trang2.webp',
       'images/sach/c4_trang3.webp',
       'images/sach/c4_trang4.webp',
