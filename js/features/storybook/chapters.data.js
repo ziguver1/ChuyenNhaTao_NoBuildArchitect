@@ -42,11 +42,11 @@ export const CHAPTERS = [
     },
     // Danh sách 5 trang ảnh chương 2
     pages: [
-      'images/sach/c2_trang1_v3.webp',
+      'images/sach/c2_trang1_v4.webp',
       'images/sach/c2_trang2_v2.webp',
       'images/sach/c2_trang3_v2.webp',
-      'images/sach/c2_trang4_v3.webp',
-      'images/sach/c2_trang5_v3.webp'
+      'images/sach/c2_trang4_v4.webp',
+      'images/sach/c2_trang5_v4.webp'
     ]
   },
   {
