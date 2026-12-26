@@ -572,25 +572,13 @@ export function initFlipbook() {
 }
 
 /**
- * Tải trước ngầm toàn bộ ảnh trang sách & huy hiệu vào bộ nhớ đệm
- * Giúp lật trang mượt 60fps và mở huy chương không bị giật lag
+ * Tải trước chương đầu và huy hiệu từ cùng dữ liệu với trình đọc.
  */
 function preloadFlipbookAssets() {
   const assets = [
     'images/sach/bia_sach.webp',
-    'images/sach/Trang1.webp',
-    'images/sach/Trang2.webp',
-    'images/sach/Trang3.webp',
-    'images/sach/c1_trang4_v2.webp',
-    'images/sach/c1_trang5_v2.webp',
-    'images/sach/c1_trang6_v2.webp',
-    'images/sach/c1_trang7_v2.webp',
-    'images/sach/c1_trang8_v2.webp',
-    'images/sach/Trang5.webp',
-    'images/huychuong/huychuong1.webp',
-    'images/huychuong/huychuong2.webp',
-    'images/huychuong/huychuong3.webp',
-    'images/huychuong/huychuong4.webp'
+    ...CHAPTERS[0].pages,
+    ...CHAPTERS.map(chapter => chapter.badge.img)
   ];
 
   const load = () => {

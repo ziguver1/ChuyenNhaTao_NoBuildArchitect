@@ -1104,7 +1104,16 @@
   <!-- StPageFlip: lật trang sách 3D (PDF S02 gợi ý StPageFlip/Turn.js) -->
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js" defer></script>
   <script src="ca-chep.js?v=2.4" defer></script>
-  <script type="module" src="js/main.js?v=4.2"></script>
+  <!-- Dùng URL mới cho cả các module cha còn trong cache từ lần triển khai trước. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "./js/features/storybook/chapters.data.js": "./js/features/storybook/chapters.data.js?rev=1",
+        "./js/features/storybook/flipbook.js": "./js/features/storybook/flipbook.js?rev=1"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js?v=4.3"></script>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
       const p = new URLSearchParams(location.search);
