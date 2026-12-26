@@ -64,10 +64,10 @@ export const CHAPTERS = [
     // Danh sách 5 trang ảnh chương 3
     pages: [
       'images/sach/c3_trang1.webp',
-      'images/sach/c3_trang2_v2.webp',
+      'images/sach/c3_trang2_v3.webp',
       'images/sach/c3_trang3.webp',
       'images/sach/c3_trang4.webp',
-      'images/sach/c3_trang5_v2.webp'
+      'images/sach/c3_trang5_v3.webp'
     ]
   },
   {
@@ -84,7 +84,7 @@ export const CHAPTERS = [
     },
     // Danh sách 5 trang ảnh chương 4
     pages: [
-      'images/sach/c4_trang1_v3.webp',
+      'images/sach/c4_trang1_v4.webp',
       'images/sach/c4_trang2.webp',
       'images/sach/c4_trang3.webp',
       'images/sach/c4_trang4.webp',
